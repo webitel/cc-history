@@ -57,7 +57,7 @@ const { call = null } = defineProps<{
 
 const emit = defineEmits<{
 	close: [];
-	deleted: [
+	delete: [
 		transcript: CallTranscriptItem,
 	];
 }>();
@@ -82,7 +82,7 @@ watch(
 
 async function handleDeleteTranscription() {
 	const deletedTranscript = await deleteTranscript();
-	emit('deleted', deletedTranscript);
+	emit('delete', deletedTranscript);
 	transcript.value = call.transcripts[0];
 	if (!transcript.value) emit('close');
 }
