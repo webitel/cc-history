@@ -23,6 +23,7 @@ const REQUIRED_MAIN_CALL_FIELDS = [
 	'amd_result',
 	'rate_id',
 	'allow_evaluation',
+	'evaluation_agents',
 	'forms',
 	'quality_metrics',
 	'answered_at',
@@ -97,6 +98,8 @@ const getters = {
 		})),
 
 	CALL_ANNOTATIONS: (state) => state.mainCall.annotations || [],
+
+	EVALUATION_AGENTS: (state) => state.mainCall.evaluationAgents || [],
 };
 
 const actions = {
@@ -229,6 +232,12 @@ const actions = {
 	},
 	SET_RECORDING_FILE: (context, file) =>
 		context.commit('SET_RECORDING_FILE', file),
+
+	SET_EVALUATION_AGENT_RATE_ID: (context, { callId, rateId }) =>
+		context.commit('SET_EVALUATION_AGENT_RATE_ID', {
+			callId,
+			rateId,
+		}),
 };
 
 const mutations = {
@@ -272,6 +281,21 @@ const mutations = {
 
 	SET_RECORDING_FILE: (state, file) => {
 		state.selectedRecordingFile = file;
+	},
+
+	SET_EVALUATION_AGENT_RATE_ID: (state, { callId, rateId }) => {
+		if (!state.mainCall.evaluationAgents) return;
+		state.mainCall = {
+			...state.mainCall,
+			evaluationAgents: state.mainCall.evaluationAgents.map((agent) =>
+				agent.callId === callId
+					? {
+							...agent,
+							rateId,
+						}
+					: agent,
+			),
+		};
 	},
 };
 

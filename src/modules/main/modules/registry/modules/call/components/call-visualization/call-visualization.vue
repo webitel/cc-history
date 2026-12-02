@@ -81,7 +81,7 @@ const tabValues = computed(
 			text: t('registry.call.evaluation.evaluation'),
 			component: CallEvaluation,
 			value: 'call-evaluation',
-			namespace: `${props.namespace}/evaluation`,
+			namespace: props.namespace,
 		},
 		SCREEN_RECORDINGS: {
 			text: t('objects.screenRecordings', 2),

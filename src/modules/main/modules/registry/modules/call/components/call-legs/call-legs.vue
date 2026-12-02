@@ -72,8 +72,14 @@
           </div>
         </template>
         <template #ratedBy="{ item }">
-          <div v-if="item.ratedBy">
+          <div
+            v-if="item.ratedBy"
+            class="call-legs__rated-by-cell"
+          >
             {{ item.ratedBy.name }}
+            <wt-chip v-if="item.ratedByMoreCount">
+              +{{ item.ratedByMoreCount }}
+            </wt-chip>
           </div>
         </template>
         <template #memberId="{ item }">
@@ -285,6 +291,12 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+.call-legs__rated-by-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
 
 // make 1st row (aka main parent) bold
 :deep(.wt-table__row-wrap:first-child .wt-table__td > div) {

@@ -48,6 +48,8 @@ interface CallParticipant {
 }
 
 interface Props {
+	/** [Claude] agent selected for rating in a transferred call; scorecards are filtered by their team */
+	userId?: string;
 	call: {
 		user?: CallParticipant;
 		from?: CallParticipant;
@@ -91,7 +93,12 @@ const setScorecardFromCache = async () => {
 
 //NOTE: call?.user?.id can be undefined so to add team filter backend need from?.id or to?.id
 const teamFilter = computed(() => {
-	return props.call?.user?.id || props.call?.from?.id || props.call?.to?.id;
+	return (
+		props.userId ||
+		props.call?.user?.id ||
+		props.call?.from?.id ||
+		props.call?.to?.id
+	);
 });
 
 const loadScorecards = (params) =>

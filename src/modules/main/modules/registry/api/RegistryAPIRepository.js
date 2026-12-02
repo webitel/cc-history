@@ -11,6 +11,7 @@ import { convertDuration, normalizeToTimestamp } from '@webitel/ui-sdk/scripts';
 import * as converters from '@webitel/ui-sdk/scripts/caseConverters';
 import { formatDate } from '@webitel/ui-sdk/utils';
 import { startOfToday } from 'date-fns';
+import { formatCallScore, getCallRaters } from '../scripts/callRates';
 
 /** `variables` and `form_fields` keys are user data, not API fields. */
 const doNotConvertKeys = [
@@ -114,7 +115,9 @@ const transformResponseItems = (items) => {
 		hangupDisposition: item.hangupDisposition
 			? converters.snakeToCamel(item.hangupDisposition)
 			: '',
-		score: item.scoreRequired ? item.scoreRequired.toFixed(2) : null,
+		// [Claude] transferred call: scores and auditors of all rated agents [WTEL-10932]
+		score: formatCallScore(item),
+		...getCallRaters(item),
 		transcripts: mapTranscripts(item),
 		files: groupFilesByType(item.files),
 	}));
@@ -261,6 +264,12 @@ const getList =
 		};
 	};
 
+// [Claude] `rates` isn't returned by default; needed for Score / Rated by columns of a transferred call
+const RATES_DEPENDENT_FIELDS = [
+	'score_required',
+	'rated_by',
+];
+
 const getHistory = (requestParams) => {
 	const requestFields = [
 		'files',
@@ -269,6 +278,9 @@ const getHistory = (requestParams) => {
 		'conversation_id',
 		...requestParams.fields,
 	];
+	if (requestFields.some((field) => RATES_DEPENDENT_FIELDS.includes(field))) {
+		requestFields.push('rates');
+	}
 	return getList({
 		paramsTransformers: [],
 		responseTransformers: [

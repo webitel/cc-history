@@ -24,6 +24,7 @@ const actions = {
 		try {
 			const result = await AuditRatesAPI.add(evaluation);
 			context.commit('SET_RESULT', result);
+			return result;
 		} finally {
 			context.commit('SET_LOADING', false);
 		}

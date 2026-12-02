@@ -108,8 +108,15 @@
           </div>
         </template>
         <template #ratedBy="{ item }">
-          <div v-if="item.ratedBy">
+          <!-- [Claude] "+N" — other auditors of a transferred call [WTEL-10932] -->
+          <div
+            v-if="item.ratedBy"
+            class="history-registry__rated-by-cell"
+          >
             {{ item.ratedBy.name }}
+            <wt-chip v-if="item.ratedByMoreCount">
+              +{{ item.ratedByMoreCount }}
+            </wt-chip>
           </div>
         </template>
         <template #memberId="{ item }">
@@ -488,6 +495,12 @@ const handlePlayMedia = (mediaData) => {
 </script>
 
 <style scoped>
+.history-registry__rated-by-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+
 .wt-action-bar {
   margin-left: auto;
 }
