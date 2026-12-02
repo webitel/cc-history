@@ -37,7 +37,7 @@
       :call="sttPopupCall"
       :shown="sttPopupCall"
       @close="sttPopupCall = null"
-      @deleted="handleTranscriptDelete({ callId: sttPopupCall?.id, transcript: $event })"
+      @delete="handleTranscriptDelete({ callId: sttPopupCall?.id, transcript: $event })"
     />
     <div class="table-section__table-wrapper">
       <wt-loader v-show="isLoading" />
