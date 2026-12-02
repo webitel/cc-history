@@ -19,7 +19,7 @@
         :namespace="currentTab.namespace"
         :file="selectedRecordingFile"
         @refresh="refreshCall"
-        @deleted="removeTranscript"
+        @delete="removeTranscript"
       />
     </div>
   </section>
