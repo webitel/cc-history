@@ -3,8 +3,20 @@
     <select-scorecard-popup
       v-if="isScorecardSelectOpened"
       :call="call"
+      :user-id="selectedAgent?.user?.id"
       @change="setScorecard"
       @close="toggleScorecardsPopup"
+    />
+
+    <wt-single-select
+      v-if="agents.length > 1"
+      class="call-evaluation__agent-select"
+      :model-value="selectedAgentOption"
+      :options="agentOptions"
+      :label="$t('fields.agent')"
+      :disabled="isLoading"
+      :show-clear="false"
+      @update:model-value="selectAgent"
     />
 
     <wt-loader v-show="isLoading" />
@@ -19,8 +31,8 @@
       <call-audit-form
         v-if="showEvaluationForm"
         :scorecard="scorecard"
-        :call-id="call.id"
-        :namespace="namespace"
+        :call-id="ratedCallId"
+        :namespace="evaluationNamespace"
         @result:save="saveEvaluationResult"
         @close="closeEvaluationForm"
       />
@@ -38,10 +50,11 @@
 import type { EngineAuditRate } from '@webitel/api-services/gen/models';
 import { WtObject } from '@webitel/ui-sdk/enums';
 import getNamespacedState from '@webitel/ui-sdk/src/store/helpers/getNamespacedState';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useUserAccessControl } from '../../../../../../../../../app/composables/useUserAccessControl';
 import AuditFormAPI from '../api/AuditFormAPI';
+import { useEvaluationAgents } from '../composables/useEvaluationAgents';
 import type { AuditScorecard } from '../types/audit-rate.types';
 import EmptyAuditRate from './empty-audit-rate/empty-audit-rate.vue';
 import SelectScorecardPopup from './empty-audit-rate/select-scorecard-popup.vue';
@@ -74,12 +87,33 @@ const { hasReadAccess: hasAuditFormReadAccess } = useUserAccessControl(
 
 const store = useStore();
 
+const evaluationNamespace = computed(() => `${props.namespace}/evaluation`);
+
+const {
+	agents,
+	selectedAgent,
+	agentOptions,
+	selectedAgentOption,
+	selectAgent,
+	setSelectedAgentRateId,
+} = useEvaluationAgents(() => props.namespace);
+
+const rateId = computed(() => {
+	const id = selectedAgent.value?.rateId ?? props.call.rateId;
+	return id === '0' ? undefined : id;
+});
+
+const ratedCallId = computed(
+	() => selectedAgent.value?.callId ?? props.call.id,
+);
+
 const isLoading = computed(() => {
-	return getNamespacedState(store.state, props.namespace).isEvaluationLoading;
+	return getNamespacedState(store.state, evaluationNamespace.value)
+		.isEvaluationLoading;
 });
 
 const result = computed(() => {
-	return getNamespacedState(store.state, props.namespace).result;
+	return getNamespacedState(store.state, evaluationNamespace.value).result;
 });
 
 const hasNoEvaluation = computed(() => {
@@ -111,25 +145,27 @@ const showEvaluationForm = computed(() => {
 });
 
 const loadEvaluationResult = async (payload) => {
-	await store.dispatch(`${props.namespace}/GET_EVALUATION`, payload);
+	await store.dispatch(`${evaluationNamespace.value}/GET_EVALUATION`, payload);
 };
 
 const addEvaluationResult = async (evaluationResult: EngineAuditRate) => {
-	await store.dispatch(`${props.namespace}/ADD_EVALUATION`, evaluationResult);
+	const createdRate = await store.dispatch(
+		`${evaluationNamespace.value}/ADD_EVALUATION`,
+		evaluationResult,
+	);
+	await setSelectedAgentRateId(createdRate?.id);
 };
 
 const updateEvaluationResult = async (evaluationResult: EngineAuditRate) => {
 	await store.dispatch(
-		`${props.namespace}/UPDATE_EVALUATION`,
+		`${evaluationNamespace.value}/UPDATE_EVALUATION`,
 		evaluationResult,
 	);
 };
 
 const deleteEvaluationResult = async () => {
-	await store.dispatch(
-		`${props.namespace}/DELETE_EVALUATION`,
-		props.call.rateId,
-	);
+	await store.dispatch(`${evaluationNamespace.value}/DELETE_EVALUATION`);
+	await setSelectedAgentRateId('0');
 	clearScorecard();
 };
 
@@ -166,16 +202,27 @@ const startEditingEvaluationResult = () => {
 	isEditingEvaluationResult.value = true;
 };
 
-onMounted(async () => {
-	if (props.call.rateId) {
-		await loadEvaluationResult(props.call.rateId);
-		const fetchedScorecard = await AuditFormAPI.get({
-			itemId: result.value.form.id,
-		});
-		scorecard.value = fetchedScorecard;
-	}
-});
+const loadAgentRate = async () => {
+	await store.dispatch(`${evaluationNamespace.value}/RESET_EVALUATION_RESULT`);
+	clearScorecard();
+	isEditingEvaluationResult.value = false;
+
+	if (!rateId.value) return;
+
+	await loadEvaluationResult(rateId.value);
+	const fetchedScorecard = await AuditFormAPI.get({
+		itemId: result.value.form.id,
+	});
+	scorecard.value = fetchedScorecard;
+};
+
+watch(() => selectedAgent.value?.callId, loadAgentRate);
+
+onMounted(loadAgentRate);
 </script>
 
 <style lang="scss" scoped>
+.call-evaluation__agent-select {
+  margin-bottom: var(--spacing-sm);
+}
 </style>
