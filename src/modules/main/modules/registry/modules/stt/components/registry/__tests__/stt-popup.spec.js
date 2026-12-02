@@ -60,13 +60,13 @@ describe('SttPopup', () => {
 				call,
 			},
 			attrs: {
-				onDeleted: onDelete,
+				onDelete,
 			},
 		});
 		await wrapper.vm.handleDeleteTranscription();
 		expect(wrapper.emitted().close).toBeTruthy();
 	});
-	it('emits deleted with deleted transcript', async () => {
+	it('emits delete with deleted transcript', async () => {
 		const transcript = {
 			id: '177',
 			name: 'recording.wav',
@@ -82,14 +82,14 @@ describe('SttPopup', () => {
 				},
 			},
 			attrs: {
-				onDeleted: onDelete,
+				onDelete,
 			},
 		});
 		await wrapper.vm.handleDeleteTranscription();
 		expect(CallTranscriptAPI.delete).toHaveBeenCalledWith({
 			fileId: '177',
 		});
-		expect(wrapper.emitted().deleted[0]).toEqual([
+		expect(wrapper.emitted().delete[0]).toEqual([
 			transcript,
 		]);
 		expect(onDelete).toHaveBeenCalledWith(transcript);
