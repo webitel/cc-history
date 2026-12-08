@@ -72,9 +72,10 @@
           </div>
         </template>
         <template #ratedBy="{ item }">
-          <div v-if="item.ratedBy">
-            {{ item.ratedBy.name }}
-          </div>
+          <wt-display-chip-items
+            v-if="item.raters.length"
+            :items="item.raters"
+          />
         </template>
         <template #memberId="{ item }">
           <div v-if="item.member">
@@ -138,7 +139,7 @@
 </template>
 
 <script>
-import { WtTimeTooltip } from '@webitel/ui-sdk/components';
+import { WtDisplayChipItems, WtTimeTooltip } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import getNamespacedState from '@webitel/ui-sdk/src/store/helpers/getNamespacedState';
 import { storeToRefs } from 'pinia';
@@ -153,6 +154,7 @@ export default {
 	components: {
 		TableDirection,
 		TableMosMetric,
+		WtDisplayChipItems,
 		WtTimeTooltip,
 	},
 	props: {

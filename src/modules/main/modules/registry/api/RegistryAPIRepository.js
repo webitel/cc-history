@@ -11,6 +11,7 @@ import { convertDuration, normalizeToTimestamp } from '@webitel/ui-sdk/scripts';
 import * as converters from '@webitel/ui-sdk/scripts/caseConverters';
 import { formatDate } from '@webitel/ui-sdk/utils';
 import { startOfToday } from 'date-fns';
+import uniqBy from 'lodash-es/uniqBy';
 
 /** `variables` and `form_fields` keys are user data, not API fields. */
 const doNotConvertKeys = [
@@ -76,6 +77,26 @@ const groupFilesByType = (files) => {
 	}, {});
 };
 
+const formatCallScore = (item) => {
+	if (item.rates?.length) {
+		const scores = item.rates
+			.map((rate) => rate.scoreRequired?.toFixed(2))
+			.filter(Boolean);
+		return scores.length ? scores.join(', ') : null;
+	}
+	return item.scoreRequired ? item.scoreRequired.toFixed(2) : null;
+};
+
+// [Claude] distinct auditors of all agents' rates, for "Rated by" (first one + "+N" chip) [WTEL-10932]
+const getCallRaters = (item) => {
+	const raters = item.rates?.length
+		? item.rates.map((rate) => rate.ratedBy)
+		: [
+				item.ratedBy,
+			];
+	return uniqBy(raters.filter(Boolean), 'id');
+};
+
 const transformResponseItems = (items) => {
 	const defaultObject = {
 		_isSelected: false,
@@ -114,7 +135,8 @@ const transformResponseItems = (items) => {
 		hangupDisposition: item.hangupDisposition
 			? converters.snakeToCamel(item.hangupDisposition)
 			: '',
-		score: item.scoreRequired ? item.scoreRequired.toFixed(2) : null,
+		score: formatCallScore(item),
+		raters: getCallRaters(item),
 		transcripts: mapTranscripts(item),
 		files: groupFilesByType(item.files),
 	}));
@@ -261,6 +283,11 @@ const getList =
 		};
 	};
 
+const RATES_DEPENDENT_FIELDS = [
+	'score_required',
+	'rated_by',
+];
+
 const getHistory = (requestParams) => {
 	const requestFields = [
 		'files',
@@ -269,6 +296,9 @@ const getHistory = (requestParams) => {
 		'conversation_id',
 		...requestParams.fields,
 	];
+	if (requestFields.some((field) => RATES_DEPENDENT_FIELDS.includes(field))) {
+		requestFields.push('rates');
+	}
 	return getList({
 		paramsTransformers: [],
 		responseTransformers: [
