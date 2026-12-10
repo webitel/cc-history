@@ -15,6 +15,7 @@
         :is="currentTab.component"
         :call="call"
         :namespace="currentTab.namespace"
+        @rate:change="refreshEvaluationAgents"
       />
     </div>
   </section>
@@ -24,10 +25,14 @@
   setup
   lang="ts"
 >
-import { EngineCallFileType } from '@webitel/api-services/gen/models';
+import {
+	EngineCallFileType,
+	type EngineHistoryCallEvaluationAgent,
+} from '@webitel/api-services/gen/models';
 import { WtObject } from '@webitel/ui-sdk/enums';
 import { type Component, computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useStore } from 'vuex';
 import { useUserAccessControl } from '../../../../../../../../app/composables/useUserAccessControl';
 import { useScreenRecordingsAccess } from '../../../../composables/useScreenRecordingsAccess';
 import CallTranscript from '../../../stt/components/call-page/call-transcript-section.vue';
@@ -48,6 +53,7 @@ interface VisualizationTab {
 interface Props {
 	call: CallWaveCallRecord & {
 		allowEvaluation?: boolean;
+		evaluationAgents?: EngineHistoryCallEvaluationAgent[];
 	};
 	namespace?: string;
 }
@@ -60,6 +66,10 @@ const { hasReadAccess: hasScreenRecordingsReadAccess } =
 	useScreenRecordingsAccess();
 
 const { t } = useI18n();
+const store = useStore();
+
+const refreshEvaluationAgents = () =>
+	store.dispatch(`${props.namespace}/REFRESH_EVALUATION_AGENTS`);
 
 const hasAudio = computed(
 	() => !!props.call.files?.[EngineCallFileType.FileTypeAudio]?.length,
@@ -96,7 +106,9 @@ const tabs = computed((): VisualizationTab[] => {
 	const tabList: VisualizationTab[] = [
 		tabValues.value.TRANSCRIPT,
 	];
-	if (props.call.allowEvaluation && hasEvaluationReadAccess.value)
+	const canBeEvaluated =
+		props.call.allowEvaluation || !!props.call.evaluationAgents?.length;
+	if (canBeEvaluated && hasEvaluationReadAccess.value)
 		tabList.push(tabValues.value.EVALUATION);
 	if (hasScreenRecordingsReadAccess.value)
 		tabList.push(tabValues.value.SCREEN_RECORDINGS);

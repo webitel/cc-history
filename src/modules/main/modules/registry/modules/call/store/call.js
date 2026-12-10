@@ -23,6 +23,7 @@ const REQUIRED_MAIN_CALL_FIELDS = [
 	'amd_result',
 	'rate_id',
 	'allow_evaluation',
+	'evaluation_agents',
 	'forms',
 	'quality_metrics',
 	'answered_at',
@@ -229,6 +230,21 @@ const actions = {
 	},
 	SET_RECORDING_FILE: (context, file) =>
 		context.commit('SET_RECORDING_FILE', file),
+
+	REFRESH_EVALUATION_AGENTS: async (context) => {
+		const { items } = await historyAPI.getHistory({
+			id: [
+				context.state.mainCallId,
+			],
+			createdAt: {
+				from: 0,
+			},
+			fields: [
+				'evaluation_agents',
+			],
+		});
+		context.commit('SET_EVALUATION_AGENTS', items[0]?.evaluationAgents || []);
+	},
 };
 
 const mutations = {
@@ -272,6 +288,13 @@ const mutations = {
 
 	SET_RECORDING_FILE: (state, file) => {
 		state.selectedRecordingFile = file;
+	},
+
+	SET_EVALUATION_AGENTS: (state, evaluationAgents) => {
+		state.mainCall = {
+			...state.mainCall,
+			evaluationAgents,
+		};
 	},
 };
 

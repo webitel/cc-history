@@ -108,9 +108,10 @@
           </div>
         </template>
         <template #ratedBy="{ item }">
-          <div v-if="item.ratedBy">
-            {{ item.ratedBy.name }}
-          </div>
+          <wt-display-chip-items
+            v-if="item.raters.length"
+            :items="item.raters"
+          />
         </template>
         <template #memberId="{ item }">
           <div v-if="item.member">
@@ -257,6 +258,7 @@ import {
 	WtActionBar,
 	WtBadge,
 	WtCallMediaAction,
+	WtDisplayChipItems,
 	WtEmpty,
 	WtIconAction,
 	WtIconBtn,
