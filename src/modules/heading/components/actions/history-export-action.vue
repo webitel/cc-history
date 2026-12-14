@@ -105,9 +105,7 @@ const draft = reactive({
 	separator: '',
 });
 
-const selectedIds = computed(() =>
-	selected.value.map((item) => Number(item.id)),
-);
+const selectedIds = computed(() => selected.value.map((item) => item.id));
 
 const { CSVExportInstance, initCSVExport, exportCSV } = useCSVExport({
 	selected: selectedIds,
