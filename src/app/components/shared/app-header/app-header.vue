@@ -5,6 +5,7 @@
       :logo-href="startPageHref"
     />
     <wt-dark-mode-switcher @changed-mode="setTheme" />
+    <user-notifications-popover />
     <wt-app-navigator
       :apps="apps"
       :current-app="currentApp"
@@ -30,6 +31,10 @@ import {
 	WtLogo,
 } from '@webitel/ui-sdk/components';
 import { WtApplication } from '@webitel/ui-sdk/enums';
+import {
+	UserNotificationsPopover,
+	useUserNotificationsSocket,
+} from '@webitel/ui-sdk/modules/UserNotificationsList';
 import WtDarkModeSwitcher from '@webitel/ui-sdk/src/modules/Appearance/components/wt-dark-mode-switcher.vue';
 import { storeToRefs } from 'pinia';
 import { computed, inject } from 'vue';
@@ -46,6 +51,8 @@ const config = inject<{
 const userInfoStore = useUserinfoStore();
 const { hasApplicationVisibility, logoutUser } = userInfoStore;
 const { userInfo } = storeToRefs(userInfoStore);
+
+useUserNotificationsSocket();
 
 const currentApp = WtApplication.History;
 
