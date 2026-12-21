@@ -1,20 +1,18 @@
 <template>
   <div class="call-wave-hold-markers">
-    <wt-tooltip
+    <div
       v-for="marker of markers"
       :key="marker.key"
+      v-tooltip="marker.durationLabel"
       class="call-wave-hold-markers__marker"
       :style="{ left: `${marker.leftPx}px` }"
     >
-      <template #activator>
-        <wt-icon
-          class="call-wave-hold-markers__icon"
-          icon="pause"
-          color="warning"
-        />
-      </template>
-      {{ marker.durationLabel }}
-    </wt-tooltip>
+      <wt-icon
+        class="call-wave-hold-markers__icon"
+        icon="pause"
+        color="warning"
+      />
+    </div>
   </div>
 </template>
 
@@ -39,6 +37,7 @@ defineProps<{
 .call-wave-hold-markers__marker {
   position: absolute;
   top: 0;
+  line-height: 0;
   pointer-events: auto;
 }
 
