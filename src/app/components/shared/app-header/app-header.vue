@@ -34,7 +34,7 @@ import { WtApplication } from '@webitel/ui-sdk/enums';
 import {
 	UserNotificationsPopover,
 	useUserNotificationsSocket,
-} from '@webitel/ui-sdk/modules/UserNotificationsList';
+} from '@webitel/ui-sdk/modules/UserNotifications';
 import WtDarkModeSwitcher from '@webitel/ui-sdk/src/modules/Appearance/components/wt-dark-mode-switcher.vue';
 import { storeToRefs } from 'pinia';
 import { computed, inject } from 'vue';
