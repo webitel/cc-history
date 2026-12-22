@@ -2,15 +2,26 @@ import { shallowMount } from '@vue/test-utils';
 
 // `useUserAccessControl` is a `let` populated only at app init (main.ts),
 // so it is undefined under the test runner — provide a stub implementation.
-const hasDeleteAccess = await vi.hoisted(async () => {
-	const { ref } = await import('vue');
-	return ref(true);
+const { hasDeleteAccess, hasScreenRecordingsDeleteAccess } = await vi.hoisted(
+	async () => {
+		const { ref } = await import('vue');
+		return {
+			hasDeleteAccess: ref(true),
+			hasScreenRecordingsDeleteAccess: ref(true),
+		};
+	},
+);
+vi.mock('../../../../../app/composables/useUserAccessControl', async () => {
+	const { WtObject } = await import('@webitel/ui-sdk/enums');
+	return {
+		useUserAccessControl: (object) => ({
+			hasDeleteAccess:
+				object === WtObject.ScreenRecordings
+					? hasScreenRecordingsDeleteAccess
+					: hasDeleteAccess,
+		}),
+	};
 });
-vi.mock('../../../../../app/composables/useUserAccessControl', () => ({
-	useUserAccessControl: () => ({
-		hasDeleteAccess,
-	}),
-}));
 
 import HistoryDeleteAction from '../history-delete-action.vue';
 
@@ -51,6 +62,7 @@ const findOption = (wrapper, value) =>
 describe('HistoryDeleteAction', () => {
 	beforeEach(() => {
 		hasDeleteAccess.value = true;
+		hasScreenRecordingsDeleteAccess.value = true;
 	});
 
 	it('renders a component', () => {
@@ -102,19 +114,27 @@ describe('HistoryDeleteAction', () => {
 		expect(findOption(wrapper, 'video-recording').disabled).toBe(false);
 	});
 
-	it('enables the screen-recording option regardless of delete access', () => {
-		hasDeleteAccess.value = false;
-		const wrapper = mountAction([
-			{
-				files: {
-					file_type_screensharing: [
-						{
-							id: '1',
-						},
-					],
-				},
+	const screenRecordingSelection = [
+		{
+			files: {
+				file_type_screensharing: [
+					{
+						id: '1',
+					},
+				],
 			},
-		]);
+		},
+	];
+
+	it('disables the screen-recording option without screen recordings delete access', () => {
+		hasScreenRecordingsDeleteAccess.value = false;
+		const wrapper = mountAction(screenRecordingSelection);
+		expect(findOption(wrapper, 'screen-recording').disabled).toBe(true);
+	});
+
+	it('enables the screen-recording option with screen recordings delete access only', () => {
+		hasDeleteAccess.value = false;
+		const wrapper = mountAction(screenRecordingSelection);
 		expect(findOption(wrapper, 'screen-recording').disabled).toBe(false);
 	});
 

@@ -170,7 +170,9 @@ const getList =
 			contact,
 		} = transformedParams;
 
-		const queryVariables = variable?.split('&').reduce((vars, currVar) => {
+		const variableQuery = typeof variable === 'string' ? variable : undefined;
+
+		const queryVariables = variableQuery?.split('&').reduce((vars, currVar) => {
 			const [key, value] = currVar.split('=');
 			/*
          This if else statement is needed for sending ''

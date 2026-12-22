@@ -131,7 +131,6 @@ import getNamespacedState from '@webitel/ui-sdk/src/store/helpers/getNamespacedS
 import { formatDate } from '@webitel/ui-sdk/utils';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import { EngineHistoryCall } from 'webitel-sdk';
 import { getMediaUrlAuth } from '../../../../../../../../../app/scripts/getMediaUrlAuth';
@@ -160,9 +159,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const store = useStore();
 
-const route = useRoute();
-
-const callId = computed(() => route.params.pathMatch as string);
+const callId = computed(() => props.call.id as string);
 
 const isLoading = computed(() => {
 	return getNamespacedState(store.state, props.namespace).isLoading;

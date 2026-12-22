@@ -64,4 +64,16 @@ describe('RegistryAPIRepository variables', () => {
 			dup: 'column',
 		});
 	});
+
+	it('ignores a query filter that is not a string', async () => {
+		await RegistryApi.getHistory({
+			fields: [],
+			variable: [
+				'a=1',
+				'b=2',
+			],
+		});
+
+		expect(requestData().variables).toBeUndefined();
+	});
 });

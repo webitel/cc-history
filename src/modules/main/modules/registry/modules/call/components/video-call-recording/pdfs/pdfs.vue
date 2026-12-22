@@ -63,16 +63,19 @@ import { ComponentSize, IconAction } from '@webitel/ui-sdk/enums';
 import AgentPdfsTabSdk from '@webitel/ui-sdk/src/modules/AgentPdfs/components/agent-pdfs-tab.vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import { getMediaUrlAuth } from '../../../../../../../../../app/scripts/getMediaUrlAuth';
 import { useVideocallFilesAccess } from '../../../../../composables/useVideocallFilesAccess';
 import { usePdfsDataListStore } from './store/pdfs';
 
-const route = useRoute();
+const props = defineProps<{
+	call: {
+		id: string;
+	};
+}>();
 
 const { t } = useI18n();
 
-const callId = route.params.pathMatch as string;
+const callId = props.call.id;
 
 const tableStore = usePdfsDataListStore();
 const { filtersManager, dataList } = storeToRefs(tableStore);

@@ -97,6 +97,16 @@
 <script>
 import { isEmpty } from '@webitel/ui-sdk/scripts';
 
+const formatFileNames = (value) => {
+	try {
+		return JSON.parse(value)
+			.map((item) => item.name)
+			.join(', ');
+	} catch {
+		return value;
+	}
+};
+
 export default {
 	name: 'CallInfo',
 	props: {
@@ -156,10 +166,7 @@ export default {
 							 * Need display only names separated by commas
 							 * */
 							if (key === 'filesOutcome' || key === 'filesIncome') {
-								const filenames = JSON.parse(form.form_fields[key]).map(
-									(item) => item.name,
-								);
-								transformedObj.value = filenames.join(', ');
+								transformedObj.value = formatFileNames(form.form_fields[key]);
 							}
 							variables.push(transformedObj);
 						});

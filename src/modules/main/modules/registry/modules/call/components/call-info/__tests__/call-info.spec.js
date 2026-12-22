@@ -66,4 +66,40 @@ describe('Opened call info tab', () => {
 		await renderAsyncComponents();
 		expect(wrapper.find('div.call-info__wrapper').exists()).toBe(true);
 	});
+
+	it.each([
+		[
+			'[{"name":"a.txt"},{"name":"b.txt"}]',
+			'a.txt, b.txt',
+		],
+		[
+			'not json',
+			'not json',
+		],
+		[
+			'{"name":"a.txt"}',
+			'{"name":"a.txt"}',
+		],
+		[
+			'[null]',
+			'[null]',
+		],
+	])('renders the file field value %s', async (value, expected) => {
+		const wrapper = mount(callInfo, {
+			props: {
+				call: {
+					variables: {},
+					forms: [
+						{
+							form_fields: {
+								filesIncome: value,
+							},
+						},
+					],
+				},
+			},
+		});
+		await renderAsyncComponents();
+		expect(wrapper.text()).toContain(expected);
+	});
 });
