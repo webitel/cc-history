@@ -31,7 +31,7 @@
 		"@webitel/ui-chats": "~26.12",
 		"@webitel/ui-datalist": "~26.12",
 		"@webitel/ui-sdk": "~26.12",
-		"axios": "^1.20.0",
+		"axios": "^1.23.0",
 		"clipboard-copy": "^4.0.1",
 		"date-fns": "^4.1.0",
 		"deep-copy": "^1.x",
