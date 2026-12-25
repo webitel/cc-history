@@ -27,6 +27,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useRecordingFilesAccess } from '../../../main/modules/registry/composables/useRecordingFilesAccess';
+import { useScreenRecordingsAccess } from '../../../main/modules/registry/composables/useScreenRecordingsAccess';
 import CallTranscriptAPI from '../../../main/modules/registry/modules/stt/api/callTranscript.js';
 
 interface CallFile {
@@ -52,6 +53,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const { hasDeleteAccess } = useRecordingFilesAccess();
+const { hasDeleteAccess: hasScreenRecordingsDeleteAccess } =
+	useScreenRecordingsAccess();
 
 const {
 	isVisible: isDeleteConfirmationPopup,
@@ -123,7 +126,9 @@ const deleteOptions = computed(() => {
 		{
 			value: 'screen-recording',
 			text: t('export.screenRecording', 2),
-			disabled: !screenRecordingFiles.value.length,
+			disabled:
+				!hasScreenRecordingsDeleteAccess.value ||
+				!screenRecordingFiles.value.length,
 			handler: () =>
 				askDeleteConfirmation({
 					deleted: screenRecordingFiles.value,

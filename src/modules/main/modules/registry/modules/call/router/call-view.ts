@@ -41,7 +41,7 @@ const callChildrenRoutes: RouteRecordRaw[] = [
 
 const callViewRoute: RouteRecordRaw[] = [
 	{
-		path: `/view/${CALL_VIEW_NAME}/:pathMatch(.*)`,
+		path: `/view/${CALL_VIEW_NAME}/:pathMatch([\\w-]+)`,
 		name: CALL_VIEW_NAME,
 		component: TheCallView,
 		redirect: {
